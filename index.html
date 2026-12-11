@@ -978,6 +978,58 @@
 
                 <!-- Rollenverwaltung -->
                 <div id="subtab-roles" class="subtab-panel">
+                    <h3 class="section-heading">Interne Dienst- &amp; Admin-Accounts</h3>
+                    <p class="intro-text">Lege zusätzliche Benutzer- oder Admin-Accounts (Benutzername &amp; Passwort) mit individuellen Rechten an. Dein Haupt-Administrator-Account bleibt immer geschützt und unlöschbar.</p>
+
+                    <form id="form-add-account" class="official-form">
+                        <div class="meta-grid-3">
+                            <div class="form-row">
+                                <label for="acc-username">Benutzername <span class="req">*</span></label>
+                                <input type="text" id="acc-username" required placeholder="z. B. richter.meier">
+                            </div>
+                            <div class="form-row">
+                                <label for="acc-displayname">Anzeigename <span class="req">*</span></label>
+                                <input type="text" id="acc-displayname" required placeholder="z. B. RiAG Max Meier">
+                            </div>
+                            <div class="form-row">
+                                <label for="acc-password">Passwort <span class="req">*</span></label>
+                                <input type="password" id="acc-password" required placeholder="Sicheres Passwort">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <label>Berechtigungen:</label>
+                            <div style="display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 13.5px; margin-top: 4px;">
+                                <label style="font-weight: normal; display: flex; align-items: center; gap: 5px; margin: 0; cursor: pointer;"><input type="checkbox" class="acc-perm-cb" value="akten" checked> Akten einsehen</label>
+                                <label style="font-weight: normal; display: flex; align-items: center; gap: 5px; margin: 0; cursor: pointer;"><input type="checkbox" class="acc-perm-cb" value="akten_edit" checked> Status / PDF</label>
+                                <label style="font-weight: normal; display: flex; align-items: center; gap: 5px; margin: 0; cursor: pointer;"><input type="checkbox" class="acc-perm-cb" value="akten_delete"> Akten löschen</label>
+                                <label style="font-weight: normal; display: flex; align-items: center; gap: 5px; margin: 0; cursor: pointer;"><input type="checkbox" class="acc-perm-cb" value="gesetze"> Gesetzessammlung</label>
+                                <label style="font-weight: normal; display: flex; align-items: center; gap: 5px; margin: 0; cursor: pointer;"><input type="checkbox" class="acc-perm-cb" value="logs"> Aktivitäts-Log</label>
+                                <label style="font-weight: normal; display: flex; align-items: center; gap: 5px; margin: 0; cursor: pointer;"><input type="checkbox" class="acc-perm-cb" value="roles"> Admin (Rollen &amp; Accounts)</label>
+                            </div>
+                        </div>
+                        <div class="form-actions" style="align-items: center;">
+                            <button type="submit" class="btn-primary btn-small">Account anlegen / aktualisieren</button>
+                            <span id="acc-save-msg" class="save-msg hidden"></span>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive" style="margin-bottom: 28px;">
+                        <table class="official-table">
+                            <thead>
+                                <tr>
+                                    <th>Benutzername</th>
+                                    <th>Anzeigename</th>
+                                    <th>Berechtigungen</th>
+                                    <th>Erstellt am</th>
+                                    <th>Aktion</th>
+                                </tr>
+                            </thead>
+                            <tbody id="intern-accounts-tbody"></tbody>
+                        </table>
+                    </div>
+
+                    <hr class="divider">
+
                     <div class="detail-header-row" style="margin-bottom: 12px;">
                         <h3 class="section-heading" style="margin: 0;">Discord-Rollenverwaltung</h3>
                         <button type="button" id="btn-refresh-roles" class="btn-secondary btn-small">Rollen vom Discord-Server neu laden</button>

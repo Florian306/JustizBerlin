@@ -72,6 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 renderLogsIntern();
                 renderBekanntmachungenAdmin();
             } else if (btn.dataset.subtab === 'roles') {
+                renderAccountsIntern();
                 renderRolesIntern();
                 renderBansIntern();
             }
@@ -3182,6 +3183,93 @@ document.addEventListener('DOMContentLoaded', () => {
             img.addEventListener('error', onDone, { once: true });
         });
         setTimeout(finish, 900);
+    }
+
+    async function renderAccountsIntern() {
+        const tbody = document.getElementById('intern-accounts-tbody');
+        if (!tbody) return;
+        tbody.innerHTML = '<tr><td colspan="5">Lade Accounts...</td></tr>';
+        try {
+            const res = await fetch('/api/accounts');
+            if (!res.ok) {
+                tbody.innerHTML = '<tr><td colspan="5">Keine Berechtigung oder Fehler beim Laden.</td></tr>';
+                return;
+            }
+            const accounts = await res.json();
+            if (!accounts.length) {
+                tbody.innerHTML = '<tr><td colspan="5">Noch keine zusätzlichen Dienst-Accounts angelegt.</td></tr>';
+                return;
+            }
+            const permLabels = {
+                akten: 'Akten',
+                akten_edit: 'Status/PDF',
+                akten_delete: 'Löschen',
+                gesetze: 'Gesetze',
+                logs: 'Log',
+                roles: 'Admin'
+            };
+            tbody.innerHTML = '';
+            accounts.forEach(acc => {
+                const badges = (acc.perms || [])
+                    .filter(p => p !== 'login')
+                    .map(p => `<span class="law-book-chip" style="margin-right:4px;">${escapeHtml(permLabels[p] || p)}</span>`)
+                    .join('');
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="mono-bold">${escapeHtml(acc.username)}</td>
+                    <td>${escapeHtml(acc.displayName)}</td>
+                    <td>${badges || 'Nur Login'}</td>
+                    <td>${escapeHtml(acc.createdAt || '')}</td>
+                    <td><button type="button" class="btn-secondary btn-small btn-danger-outline btn-del-account" data-user="${escapeHtml(acc.username)}">Löschen</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+            tbody.querySelectorAll('.btn-del-account').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const user = btn.dataset.user;
+                    const ok = await showConfirmModal(`Möchtest du den Account „${user}“ wirklich unwiderruflich löschen?`);
+                    if (!ok) return;
+                    const delRes = await fetch(`/api/accounts?username=${encodeURIComponent(user)}`, { method: 'DELETE' });
+                    if (delRes.ok) {
+                        logActivity('Account gelöscht', `Dienst-Account "${user}" wurde entfernt.`);
+                        renderAccountsIntern();
+                    }
+                });
+            });
+        } catch {
+            tbody.innerHTML = '<tr><td colspan="5">Fehler beim Laden der Accounts.</td></tr>';
+        }
+    }
+
+    const formAddAccount = document.getElementById('form-add-account');
+    if (formAddAccount) {
+        formAddAccount.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('acc-username').value.trim();
+            const displayName = document.getElementById('acc-displayname').value.trim();
+            const password = document.getElementById('acc-password').value;
+            const perms = Array.from(document.querySelectorAll('.acc-perm-cb:checked')).map(cb => cb.value);
+            const msgEl = document.getElementById('acc-save-msg');
+
+            const res = await fetch('/api/accounts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, displayName, password, perms })
+            });
+            if (res.ok) {
+                logActivity('Account angelegt', `Dienst-Account "${username}" (${displayName}) wurde erstellt/aktualisiert.`);
+                formAddAccount.reset();
+                if (msgEl) {
+                    msgEl.textContent = `✓ Account "${username}" gespeichert.`;
+                    msgEl.classList.remove('hidden');
+                    setTimeout(() => msgEl.classList.add('hidden'), 3000);
+                }
+                renderAccountsIntern();
+            } else {
+                const err = await res.json().catch(() => ({}));
+                alert(err.error || 'Account konnte nicht angelegt werden.');
+            }
+        });
     }
 
     function escapeHtml(str) {
