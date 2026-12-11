@@ -13,8 +13,8 @@ export async function getSetting(env, key, envFallbackKey) {
         try {
             await ensureSettingsTable(env.DB);
             const row = await env.DB.prepare('SELECT value FROM portal_settings WHERE key = ?').bind(key).first();
-            if (row && row.value && row.value.trim() !== '') {
-                return row.value.trim();
+            if (row !== null && row !== undefined) {
+                return String(row.value || '').trim();
             }
         } catch {}
     }

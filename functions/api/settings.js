@@ -10,9 +10,9 @@ export async function onRequestGet(context) {
     const { env } = context;
     const [guildId, webhookBek, webhookEingang, webhookBeschluss] = await Promise.all([
         getSetting(env, 'discord_guild_id', 'DISCORD_GUILD_ID'),
-        getSetting(env, 'webhook_bekanntmachungen', 'DISCORD_BEKANNTMACHUNGEN_WEBHOOK'),
-        getSetting(env, 'webhook_eingang', 'DISCORD_EINGANG_WEBHOOK'),
-        getSetting(env, 'webhook_beschluss', 'DISCORD_BESCHLUSS_WEBHOOK')
+        getSetting(env, 'webhook_bekanntmachungen', null),
+        getSetting(env, 'webhook_eingang', null),
+        getSetting(env, 'webhook_beschluss', null)
     ]);
 
     let guilds = [];
