@@ -1,4 +1,5 @@
 import { verifySession } from './_session.js';
+import { getSetting } from './_settings.js';
 
 async function ensureRolesTable(db) {
     await db.prepare(`
@@ -22,7 +23,7 @@ export async function onRequestGet(context) {
     results.forEach(r => savedMap.set(r.id, { id: r.id, name: r.name, perms: JSON.parse(r.perms || '[]') }));
 
     const botToken = context.env.DISCORD_BOT_TOKEN;
-    const guildId = context.env.DISCORD_GUILD_ID;
+    const guildId = await getSetting(context.env, 'discord_guild_id', 'DISCORD_GUILD_ID');
 
     if (botToken && guildId) {
         try {

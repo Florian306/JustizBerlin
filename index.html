@@ -1030,6 +1030,42 @@
 
                     <hr class="divider">
 
+                    <h3 class="section-heading">Discord- &amp; Webhook-Einstellungen</h3>
+                    <p class="intro-text">Wähle hier den aktiven Discord-Server für Rollen &amp; Login aus und hinterlege deine Discord-Webhooks direkt ohne Cloudflare-Neustart.</p>
+
+                    <form id="form-discord-settings" class="official-form">
+                        <div class="form-grid-2">
+                            <div class="form-row">
+                                <label for="set-guild-select">Aktiver Discord-Server (Bot-Server)</label>
+                                <select id="set-guild-select">
+                                    <option value="">-- Server werden geladen... --</option>
+                                </select>
+                            </div>
+                            <div class="form-row">
+                                <label for="set-guild-id">Server-ID (manuell oder automatisch)</label>
+                                <input type="text" id="set-guild-id" placeholder="z. B. 123456789012345678">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <label for="set-webhook-bek">Webhook-URL: Amtliche Bekanntmachungen</label>
+                            <input type="text" id="set-webhook-bek" placeholder="https://discord.com/api/webhooks/...">
+                        </div>
+                        <div class="form-row">
+                            <label for="set-webhook-eingang">Webhook-URL: Neue Eingänge (Poststelle)</label>
+                            <input type="text" id="set-webhook-eingang" placeholder="https://discord.com/api/webhooks/...">
+                        </div>
+                        <div class="form-row">
+                            <label for="set-webhook-beschluss">Webhook-URL: Beschlüsse &amp; Haftbefehle (optional)</label>
+                            <input type="text" id="set-webhook-beschluss" placeholder="https://discord.com/api/webhooks/... (leer = Bekanntmachungen-Webhook)">
+                        </div>
+                        <div class="form-actions" style="align-items: center;">
+                            <button type="submit" class="btn-primary btn-small">Discord-Einstellungen speichern</button>
+                            <span id="settings-save-msg" class="save-msg hidden"></span>
+                        </div>
+                    </form>
+
+                    <hr class="divider">
+
                     <div class="detail-header-row" style="margin-bottom: 12px;">
                         <h3 class="section-heading" style="margin: 0;">Discord-Rollenverwaltung</h3>
                         <div style="display: flex; gap: 8px; flex-wrap: wrap;">

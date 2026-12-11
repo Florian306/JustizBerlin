@@ -1,3 +1,5 @@
+import { getSetting } from '../../_settings.js';
+
 async function signToken(payload, secret) {
     const enc = new TextEncoder();
     const key = await crypto.subtle.importKey(
@@ -22,7 +24,7 @@ export async function onRequestGet(context) {
     const clientId = context.env.DISCORD_CLIENT_ID;
     const clientSecret = context.env.DISCORD_CLIENT_SECRET;
     const botToken = context.env.DISCORD_BOT_TOKEN;
-    const guildId = context.env.DISCORD_GUILD_ID;
+    const guildId = await getSetting(context.env, 'discord_guild_id', 'DISCORD_GUILD_ID');
     const secret = context.env.SESSION_SECRET || 'justiz-berlin-dev-secret-2026';
 
     if (!clientId || !clientSecret) {

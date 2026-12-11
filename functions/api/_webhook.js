@@ -1,5 +1,7 @@
+import { getSetting } from './_settings.js';
+
 export async function sendBekanntmachungWebhook(env, { title, description, az, datum, link }) {
-    const webhookUrl = env.DISCORD_BEKANNTMACHUNGEN_WEBHOOK;
+    const webhookUrl = await getSetting(env, 'webhook_bekanntmachungen', 'DISCORD_BEKANNTMACHUNGEN_WEBHOOK');
     if (!webhookUrl) return;
 
     const portalLink = link || 'https://justizberlin.pages.dev/#start';
@@ -26,7 +28,7 @@ export async function sendBekanntmachungWebhook(env, { title, description, az, d
 }
 
 export async function sendEingangWebhook(env, akte) {
-    const webhookUrl = env.DISCORD_EINGANG_WEBHOOK;
+    const webhookUrl = await getSetting(env, 'webhook_eingang', 'DISCORD_EINGANG_WEBHOOK');
     if (!webhookUrl) return;
 
     try {

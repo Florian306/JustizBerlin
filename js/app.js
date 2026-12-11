@@ -73,6 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 renderBekanntmachungenAdmin();
             } else if (btn.dataset.subtab === 'roles') {
                 renderAccountsIntern();
+                renderDiscordSettingsIntern();
                 renderRolesIntern();
                 renderBansIntern();
             }
@@ -3268,6 +3269,74 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 const err = await res.json().catch(() => ({}));
                 alert(err.error || 'Account konnte nicht angelegt werden.');
+            }
+        });
+    }
+
+    async function renderDiscordSettingsIntern() {
+        const sel = document.getElementById('set-guild-select');
+        const idInp = document.getElementById('set-guild-id');
+        const bekInp = document.getElementById('set-webhook-bek');
+        const einInp = document.getElementById('set-webhook-eingang');
+        const besInp = document.getElementById('set-webhook-beschluss');
+        if (!sel || !idInp) return;
+
+        try {
+            const res = await fetch('/api/settings');
+            if (!res.ok) return;
+            const cfg = await res.json();
+
+            idInp.value = cfg.discord_guild_id || '';
+            if (bekInp) bekInp.value = cfg.webhook_bekanntmachungen || '';
+            if (einInp) einInp.value = cfg.webhook_eingang || '';
+            if (besInp) besInp.value = cfg.webhook_beschluss || '';
+
+            sel.innerHTML = '<option value="">-- Manuelle Server-ID verwenden --</option>';
+            (cfg.guilds || []).forEach(g => {
+                const opt = document.createElement('option');
+                opt.value = g.id;
+                opt.textContent = `${g.name} (${g.id})`;
+                if (g.id === cfg.discord_guild_id) opt.selected = true;
+                sel.appendChild(opt);
+            });
+        } catch {}
+    }
+
+    const setGuildSelect = document.getElementById('set-guild-select');
+    if (setGuildSelect) {
+        setGuildSelect.addEventListener('change', () => {
+            if (setGuildSelect.value) {
+                document.getElementById('set-guild-id').value = setGuildSelect.value;
+            }
+        });
+    }
+
+    const formDiscordSettings = document.getElementById('form-discord-settings');
+    if (formDiscordSettings) {
+        formDiscordSettings.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                discord_guild_id: document.getElementById('set-guild-id').value.trim(),
+                webhook_bekanntmachungen: document.getElementById('set-webhook-bek').value.trim(),
+                webhook_eingang: document.getElementById('set-webhook-eingang').value.trim(),
+                webhook_beschluss: document.getElementById('set-webhook-beschluss').value.trim()
+            };
+            const res = await fetch('/api/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const msgEl = document.getElementById('settings-save-msg');
+            if (res.ok) {
+                logActivity('Discord-Einstellungen geändert', `Server-ID (${payload.discord_guild_id || 'Standard'}) & Webhooks aktualisiert.`);
+                if (msgEl) {
+                    msgEl.textContent = '✓ Einstellungen gespeichert – Rollen werden neu geladen...';
+                    msgEl.classList.remove('hidden');
+                    setTimeout(() => msgEl.classList.add('hidden'), 3500);
+                }
+                renderRolesIntern();
+            } else {
+                alert('Fehler beim Speichern der Discord-Einstellungen.');
             }
         });
     }

@@ -1,4 +1,5 @@
 import { verifySession } from './_session.js';
+import { getSetting } from './_settings.js';
 
 function jsonResponse(data, status = 200) {
     return new Response(JSON.stringify(data), {
@@ -12,7 +13,8 @@ export async function onRequestPost(context) {
     const session = await verifySession(context);
     if (!session) return jsonResponse({ error: 'Nicht angemeldet' }, 401);
 
-    const webhookUrl = env.DISCORD_BESCHLUSS_WEBHOOK || env.DISCORD_BEKANNTMACHUNGEN_WEBHOOK;
+    const webhookUrl = (await getSetting(env, 'webhook_beschluss', 'DISCORD_BESCHLUSS_WEBHOOK'))
+        || (await getSetting(env, 'webhook_bekanntmachungen', 'DISCORD_BEKANNTMACHUNGEN_WEBHOOK'));
     if (!webhookUrl) {
         return jsonResponse({ error: 'Kein Discord-Webhook konfiguriert.' }, 503);
     }
