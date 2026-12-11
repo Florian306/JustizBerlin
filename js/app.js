@@ -2508,69 +2508,127 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    let cachedDiscordRoles = [];
+
+    function renderRolesCards() {
+        const container = document.getElementById('intern-roles-cards');
+        if (!container) return;
+
+        const q = (document.getElementById('roles-search-input')?.value || '').trim().toLowerCase();
+        const onlyActive = document.getElementById('roles-only-active')?.checked || false;
+
+        const filtered = cachedDiscordRoles.filter(role => {
+            if (onlyActive && (!role.perms || role.perms.length === 0)) return false;
+            if (!q) return true;
+            const hay = `${role.name} ${(role.members || []).join(' ')}`.toLowerCase();
+            return hay.includes(q);
+        });
+
+        container.innerHTML = '';
+        if (filtered.length === 0) {
+            container.innerHTML = '<p class="intro-text">Keine passenden Discord-Rollen gefunden.</p>';
+            return;
+        }
+
+        const permDefs = [
+            { key: 'login', label: 'Login' },
+            { key: 'akten', label: 'Akten' },
+            { key: 'akten_edit', label: 'Status / PDF' },
+            { key: 'akten_delete', label: 'Löschen' },
+            { key: 'gesetze', label: 'Gesetze' },
+            { key: 'logs', label: 'Log' },
+            { key: 'roles', label: 'Admin' }
+        ];
+
+        filtered.forEach(role => {
+            const hasPerms = (role.perms || []).length > 0;
+            const isAdmin = (role.perms || []).includes('roles');
+            const members = role.members || [];
+            const membersText = members.length > 0
+                ? `${members.length} ${members.length === 1 ? 'Mitglied' : 'Mitglieder'}: ${members.slice(0, 4).join(', ')}${members.length > 4 ? ' …' : ''}`
+                : 'Keine Mitglieder zugewiesen';
+
+            const pillsHtml = permDefs.map(p => {
+                const active = (role.perms || []).includes(p.key);
+                return `
+                    <label class="perm-pill ${active ? 'active' : ''}" data-perm="${p.key}">
+                        <input type="checkbox" class="role-perm-cb" data-id="${escapeHtml(role.id)}" data-perm="${p.key}" ${active ? 'checked' : ''}>
+                        ${p.label}
+                    </label>
+                `;
+            }).join('');
+
+            const card = document.createElement('div');
+            card.className = `role-card${hasPerms ? ' has-perms' : ''}${isAdmin ? ' is-admin' : ''}`;
+            card.innerHTML = `
+                <div class="role-card-header">
+                    <div>
+                        <div class="role-card-title" title="Discord-ID: ${escapeHtml(role.id)}">
+                            <span class="role-status-dot"></span>
+                            ${escapeHtml(role.name)}
+                        </div>
+                        <div class="role-card-members">${escapeHtml(membersText)}</div>
+                    </div>
+                    <button type="button" class="btn-secondary btn-small btn-danger-outline btn-del-role" data-id="${escapeHtml(role.id)}">Löschen</button>
+                </div>
+                <div class="perm-pill-group">${pillsHtml}</div>
+            `;
+            container.appendChild(card);
+        });
+
+        container.querySelectorAll('.role-perm-cb').forEach(cb => {
+            cb.addEventListener('change', async () => {
+                const roleId = cb.dataset.id;
+                const role = cachedDiscordRoles.find(r => r.id === roleId);
+                if (!role) return;
+                const label = cb.closest('.perm-pill');
+                if (label) label.classList.toggle('active', cb.checked);
+
+                const card = cb.closest('.role-card');
+                const cardCbs = card.querySelectorAll('.role-perm-cb');
+                const newPerms = Array.from(cardCbs).filter(c => c.checked).map(c => c.dataset.perm);
+                role.perms = newPerms;
+
+                card.classList.toggle('has-perms', newPerms.length > 0);
+                card.classList.toggle('is-admin', newPerms.includes('roles'));
+
+                await fetch('/api/roles', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: role.id, name: role.name, perms: newPerms })
+                });
+                logActivity('Rolle geändert', `Berechtigungen für "${role.name}" aktualisiert.`);
+            });
+        });
+
+        container.querySelectorAll('.btn-del-role').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                await fetch(`/api/roles?id=${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
+                logActivity('Rolle gelöscht', `Discord-Rolle ${btn.dataset.id} entfernt.`);
+                renderRolesIntern();
+            });
+        });
+    }
+
+    document.getElementById('roles-search-input')?.addEventListener('input', renderRolesCards);
+    document.getElementById('roles-only-active')?.addEventListener('change', renderRolesCards);
+
+    document.querySelectorAll('#form-add-account .acc-perm-cb').forEach(cb => {
+        cb.addEventListener('change', () => {
+            const pill = cb.closest('.perm-pill');
+            if (pill) pill.classList.toggle('active', cb.checked);
+        });
+    });
+
     async function renderRolesIntern() {
-        const tbody = document.getElementById('intern-roles-tbody');
+        const container = document.getElementById('intern-roles-cards');
+        if (!container) return;
+        container.innerHTML = '<p class="intro-text">Lade Discord-Rollen...</p>';
         try {
             const res = await fetch('/api/roles');
             if (!res.ok) return;
-            const roles = await res.json();
-
-            tbody.innerHTML = '';
-            if (roles.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="8">Noch keine Discord-Rollen hinterlegt.</td></tr>';
-                return;
-            }
-
-            roles.forEach(role => {
-                const tr = document.createElement('tr');
-                const hasLogin = role.perms.includes('login');
-                const hasAkten = role.perms.includes('akten');
-                const hasAktenEdit = role.perms.includes('akten_edit');
-                const hasAktenDelete = role.perms.includes('akten_delete');
-                const hasGesetze = role.perms.includes('gesetze');
-                const hasLogs = role.perms.includes('logs');
-                const hasRoles = role.perms.includes('roles');
-                const membersText = (role.members && role.members.length > 0)
-                    ? `${role.members.length}: ${role.members.slice(0, 4).join(', ')}${role.members.length > 4 ? ' …' : ''}`
-                    : '<span style="color:#888;">–</span>';
-                tr.innerHTML = `
-                    <td title="Discord-ID: ${escapeHtml(role.id)}"><strong>${escapeHtml(role.name)}</strong></td>
-                    <td style="font-size:12.5px; max-width:200px;">${role.members && role.members.length > 0 ? escapeHtml(membersText) : membersText}</td>
-                    <td style="text-align:center;"><input type="checkbox" class="role-perm-cb" data-id="${escapeHtml(role.id)}" data-perm="login" ${hasLogin ? 'checked' : ''} style="width:auto; cursor:pointer;"></td>
-                    <td style="text-align:center;"><input type="checkbox" class="role-perm-cb" data-id="${escapeHtml(role.id)}" data-perm="akten" ${hasAkten ? 'checked' : ''} style="width:auto; cursor:pointer;"></td>
-                    <td style="text-align:center;"><input type="checkbox" class="role-perm-cb" data-id="${escapeHtml(role.id)}" data-perm="akten_edit" ${hasAktenEdit ? 'checked' : ''} style="width:auto; cursor:pointer;"></td>
-                    <td style="text-align:center;"><input type="checkbox" class="role-perm-cb" data-id="${escapeHtml(role.id)}" data-perm="akten_delete" ${hasAktenDelete ? 'checked' : ''} style="width:auto; cursor:pointer;"></td>
-                    <td style="text-align:center;"><input type="checkbox" class="role-perm-cb" data-id="${escapeHtml(role.id)}" data-perm="gesetze" ${hasGesetze ? 'checked' : ''} style="width:auto; cursor:pointer;"></td>
-                    <td style="text-align:center;"><input type="checkbox" class="role-perm-cb" data-id="${escapeHtml(role.id)}" data-perm="logs" ${hasLogs ? 'checked' : ''} style="width:auto; cursor:pointer;"></td>
-                    <td style="text-align:center;"><input type="checkbox" class="role-perm-cb" data-id="${escapeHtml(role.id)}" data-perm="roles" ${hasRoles ? 'checked' : ''} style="width:auto; cursor:pointer;"></td>
-                    <td><button type="button" class="btn-secondary btn-small btn-del-role" data-id="${escapeHtml(role.id)}">Löschen</button></td>
-                `;
-                tbody.appendChild(tr);
-            });
-
-            tbody.querySelectorAll('.role-perm-cb').forEach(cb => {
-                cb.addEventListener('change', async () => {
-                    const roleId = cb.dataset.id;
-                    const role = roles.find(r => r.id === roleId);
-                    if (!role) return;
-                    const rowCbs = tbody.querySelectorAll(`.role-perm-cb[data-id="${CSS.escape(roleId)}"]`);
-                    const newPerms = Array.from(rowCbs).filter(c => c.checked).map(c => c.dataset.perm);
-                    await fetch('/api/roles', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ id: role.id, name: role.name, perms: newPerms })
-                    });
-                    logActivity('Rolle geändert', `Berechtigungen für "${role.name}" aktualisiert.`);
-                });
-            });
-
-            tbody.querySelectorAll('.btn-del-role').forEach(btn => {
-                btn.addEventListener('click', async () => {
-                    await fetch(`/api/roles?id=${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
-                    logActivity('Rolle gelöscht', `Discord-Rolle ${btn.dataset.id} entfernt.`);
-                    renderRolesIntern();
-                });
-            });
+            cachedDiscordRoles = await res.json();
+            renderRolesCards();
         } catch {}
     }
 

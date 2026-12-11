@@ -1099,6 +1099,134 @@ a:hover {
     gap: 10px;
 }
 
+/* Moderne Rollen- & Berechtigungs-Verwaltung */
+.admin-section-card {
+    background-color: var(--bg-white);
+    border: 1px solid var(--border-gray);
+    border-radius: 6px;
+    padding: 20px 22px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow-sm);
+}
+
+.perm-pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.perm-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    border: 1px solid var(--border-dark);
+    background-color: var(--bg-light);
+    color: var(--text-muted);
+    transition: all 0.14s ease;
+}
+
+.perm-pill:hover {
+    border-color: var(--link-blue);
+    color: var(--text-main);
+}
+
+.perm-pill input {
+    display: none;
+}
+
+.perm-pill.active {
+    background-color: var(--link-blue);
+    border-color: var(--link-blue);
+    color: #FFFFFF;
+}
+
+.perm-pill.active[data-perm="akten_delete"],
+.perm-pill.active[data-perm="roles"] {
+    background-color: var(--accent-red);
+    border-color: var(--accent-red);
+}
+
+.perm-pill.active[data-perm="gesetze"] {
+    background-color: #2E7D32;
+    border-color: #2E7D32;
+}
+
+.perm-pill.active[data-perm="logs"] {
+    background-color: #9A6700;
+    border-color: #9A6700;
+}
+
+.roles-card-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 14px;
+}
+
+.role-card {
+    background-color: var(--bg-light);
+    border: 1px solid var(--border-gray);
+    border-left: 4px solid var(--border-dark);
+    border-radius: 6px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.role-card.has-perms {
+    border-left-color: var(--link-blue);
+    background-color: var(--bg-white);
+}
+
+.role-card.is-admin {
+    border-left-color: var(--accent-red);
+}
+
+.role-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.role-card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.role-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--border-dark);
+    flex-shrink: 0;
+}
+
+.role-card.has-perms .role-status-dot {
+    background-color: #2E7D32;
+}
+
+.role-card.is-admin .role-status-dot {
+    background-color: var(--accent-red);
+}
+
+.role-card-members {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
 .law-toc-list li {
     border-bottom: 1px solid var(--bg-medium);
 }

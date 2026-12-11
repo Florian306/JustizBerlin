@@ -998,13 +998,13 @@
                         </div>
                         <div class="form-row">
                             <label>Berechtigungen:</label>
-                            <div style="display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 13.5px; margin-top: 4px;">
-                                <label style="font-weight: normal; display: flex; align-items: center; gap: 5px; margin: 0; cursor: pointer;"><input type="checkbox" class="acc-perm-cb" value="akten" checked> Akten einsehen</label>
-                                <label style="font-weight: normal; display: flex; align-items: center; gap: 5px; margin: 0; cursor: pointer;"><input type="checkbox" class="acc-perm-cb" value="akten_edit" checked> Status / PDF</label>
-                                <label style="font-weight: normal; display: flex; align-items: center; gap: 5px; margin: 0; cursor: pointer;"><input type="checkbox" class="acc-perm-cb" value="akten_delete"> Akten löschen</label>
-                                <label style="font-weight: normal; display: flex; align-items: center; gap: 5px; margin: 0; cursor: pointer;"><input type="checkbox" class="acc-perm-cb" value="gesetze"> Gesetzessammlung</label>
-                                <label style="font-weight: normal; display: flex; align-items: center; gap: 5px; margin: 0; cursor: pointer;"><input type="checkbox" class="acc-perm-cb" value="logs"> Aktivitäts-Log</label>
-                                <label style="font-weight: normal; display: flex; align-items: center; gap: 5px; margin: 0; cursor: pointer;"><input type="checkbox" class="acc-perm-cb" value="roles"> Admin (Rollen &amp; Accounts)</label>
+                            <div class="perm-pill-group" style="margin-top: 6px;">
+                                <label class="perm-pill active" data-perm="akten"><input type="checkbox" class="acc-perm-cb" value="akten" checked> Akten einsehen</label>
+                                <label class="perm-pill active" data-perm="akten_edit"><input type="checkbox" class="acc-perm-cb" value="akten_edit" checked> Status / PDF</label>
+                                <label class="perm-pill" data-perm="akten_delete"><input type="checkbox" class="acc-perm-cb" value="akten_delete"> Akten löschen</label>
+                                <label class="perm-pill" data-perm="gesetze"><input type="checkbox" class="acc-perm-cb" value="gesetze"> Gesetzessammlung</label>
+                                <label class="perm-pill" data-perm="logs"><input type="checkbox" class="acc-perm-cb" value="logs"> Aktivitäts-Log</label>
+                                <label class="perm-pill" data-perm="roles"><input type="checkbox" class="acc-perm-cb" value="roles"> Admin (Rollen &amp; Accounts)</label>
                             </div>
                         </div>
                         <div class="form-actions" style="align-items: center;">
@@ -1075,25 +1075,19 @@
                     </div>
                     <p class="intro-text">Alle Rollen deines Discord-Servers werden automatisch geladen. Hake einfach ab, welche Rolle welchen Bereich im Dienstportal sehen darf.</p>
 
-                    <div class="table-responsive">
-                        <table class="official-table">
-                            <thead>
-                                <tr>
-                                    <th>Bezeichnung</th>
-                                    <th>Mitglieder</th>
-                                    <th style="text-align:center;">Login</th>
-                                    <th style="text-align:center;">Akten</th>
-                                    <th style="text-align:center;">Status/PDF</th>
-                                    <th style="text-align:center;">Löschen</th>
-                                    <th style="text-align:center;">Gesetze</th>
-                                    <th style="text-align:center;">Log</th>
-                                    <th style="text-align:center;">Rollen</th>
-                                    <th>Aktion</th>
-                                </tr>
-                            </thead>
-                            <tbody id="intern-roles-tbody"></tbody>
-                        </table>
+                    <div class="filter-bar" style="margin-bottom: 14px;">
+                        <div class="filter-group" style="flex: 1; min-width: 220px;">
+                            <label for="roles-search-input">Rolle suchen:</label>
+                            <input type="text" id="roles-search-input" placeholder="Rollenname oder Mitglied..." style="flex: 1;">
+                        </div>
+                        <div class="filter-group">
+                            <label style="font-weight: normal; display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                <input type="checkbox" id="roles-only-active" style="width: auto;"> Nur Rollen mit aktiven Rechten
+                            </label>
+                        </div>
                     </div>
+
+                    <div id="intern-roles-cards" class="roles-card-list"></div>
 
                     <details class="toc-section mt-20" style="background: var(--bg-white); padding: 12px 16px;">
                         <summary style="font-size: 15px; padding: 4px 0;">+ Rolle manuell hinzufügen (optional)</summary>
