@@ -2553,13 +2553,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const permDefs = [
-            { key: 'login', label: 'Login' },
-            { key: 'akten', label: 'Akten' },
-            { key: 'akten_edit', label: 'Status / PDF' },
-            { key: 'akten_delete', label: 'Löschen' },
-            { key: 'gesetze', label: 'Gesetze' },
-            { key: 'logs', label: 'Log' },
-            { key: 'roles', label: 'Admin' }
+            { key: 'login', label: 'Login', tip: 'Darf sich per Discord im internen Dienstportal anmelden.' },
+            { key: 'akten', label: 'Akten', tip: 'Darf Akten, Vorgänge, Beweismittel und den Dokumenten-Generator einsehen.' },
+            { key: 'akten_edit', label: 'Status / PDF', tip: 'Darf Aktenstatus, Vermerke und Nachträge bearbeiten sowie PDFs erstellen.' },
+            { key: 'akten_delete', label: 'Löschen', tip: 'Darf Akten und Vorgänge unwiderruflich löschen.' },
+            { key: 'gesetze', label: 'Gesetze', tip: 'Darf Gesetzbücher, Abschnitte und Paragraphen anlegen, bearbeiten und löschen.' },
+            { key: 'logs', label: 'Log', tip: 'Darf das Aktivitäts-Log einsehen und Amtliche Bekanntmachungen veröffentlichen.' },
+            { key: 'roles', label: 'Admin', tip: 'Vollzugriff auf Rollenverwaltung, Dienst-Accounts, Discord-Webhooks und Sperrliste.' }
         ];
 
         filtered.forEach(role => {
@@ -2573,7 +2573,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const pillsHtml = permDefs.map(p => {
                 const active = (role.perms || []).includes(p.key);
                 return `
-                    <label class="perm-pill ${active ? 'active' : ''}" data-perm="${p.key}">
+                    <label class="perm-pill ${active ? 'active' : ''}" data-perm="${p.key}" data-tooltip="${escapeHtml(p.tip)}">
                         <input type="checkbox" class="role-perm-cb" data-id="${escapeHtml(role.id)}" data-perm="${p.key}" ${active ? 'checked' : ''}>
                         ${p.label}
                     </label>
