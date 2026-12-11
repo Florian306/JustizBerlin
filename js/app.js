@@ -2445,35 +2445,97 @@ document.addEventListener('DOMContentLoaded', () => {
         await LogsAPI.add(user, action, details);
     }
 
+    let currentLogCategory = 'all';
+    let lastFilteredLogs = [];
+
+    function classifyLogAction(action) {
+        const a = String(action || '').toLowerCase();
+        if (a.includes('gelöscht') || a.includes('gesperrt') || a.includes('entfernt')) return 'danger';
+        if (a.includes('erstellt') || a.includes('angelegt') || a.includes('hinzugefügt') || a.includes('veröffentlicht') || a.includes('bekanntmachung')) return 'create';
+        if (a.includes('geändert') || a.includes('aktualisiert') || a.includes('bearbeitet') || a.includes('status') || a.includes('nachtrag') || a.includes('rolle')) return 'edit';
+        return 'system';
+    }
+
     async function renderLogsIntern() {
         const tbody = document.getElementById('intern-logs-tbody');
         const search = document.getElementById('logs-filter-search').value.trim().toLowerCase();
         const logs = await LogsAPI.getAll();
 
+        const todayStr = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const todayCount = logs.filter(l => String(l.timestamp || '').startsWith(todayStr)).length;
+        const criticalCount = logs.filter(l => classifyLogAction(l.action) === 'danger').length;
+        const uniqueUsers = new Set(logs.map(l => l.user).filter(Boolean)).size;
+
+        const elTotal = document.getElementById('log-stat-total');
+        const elToday = document.getElementById('log-stat-today');
+        const elCrit = document.getElementById('log-stat-critical');
+        const elUsers = document.getElementById('log-stat-users');
+        if (elTotal) elTotal.textContent = logs.length;
+        if (elToday) elToday.textContent = todayCount;
+        if (elCrit) elCrit.textContent = criticalCount;
+        if (elUsers) elUsers.textContent = uniqueUsers;
+
         const filtered = logs.filter(l => {
+            if (currentLogCategory !== 'all' && classifyLogAction(l.action) !== currentLogCategory) return false;
             if (!search) return true;
             return (l.user || '').toLowerCase().includes(search) ||
                 (l.action || '').toLowerCase().includes(search) ||
                 (l.details || '').toLowerCase().includes(search);
         });
+        lastFilteredLogs = filtered;
 
         tbody.innerHTML = '';
         if (filtered.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="4">Noch keine Aktivitäten protokolliert.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="4">Keine passenden Aktivitäten protokolliert.</td></tr>';
             return;
         }
 
         filtered.forEach(l => {
+            const cat = classifyLogAction(l.action);
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td style="white-space:nowrap;">${escapeHtml(l.timestamp)}</td>
+                <td style="white-space:nowrap; font-family:Consolas,monospace; font-size:12.5px;">${escapeHtml(l.timestamp)}</td>
                 <td><strong>${escapeHtml(l.user)}</strong></td>
-                <td>${escapeHtml(l.action)}</td>
+                <td><span class="log-badge log-badge-${cat}">${escapeHtml(l.action)}</span></td>
                 <td>${escapeHtml(l.details)}</td>
             `;
             tbody.appendChild(tr);
         });
     }
+
+    document.querySelectorAll('.log-subtab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.log-subtab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.log-subpanel').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(`logpanel-${btn.dataset.logpanel}`)?.classList.add('active');
+        });
+    });
+
+    document.querySelectorAll('.log-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            currentLogCategory = btn.dataset.cat;
+            document.querySelectorAll('.log-cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderLogsIntern();
+        });
+    });
+
+    document.getElementById('btn-export-logs-csv')?.addEventListener('click', () => {
+        if (!lastFilteredLogs.length) return;
+        const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+        const rows = [['Zeitstempel', 'Benutzer', 'Aktion', 'Details'].map(esc).join(';')];
+        lastFilteredLogs.forEach(l => {
+            rows.push([l.timestamp, l.user, l.action, l.details].map(esc).join(';'));
+        });
+        const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `JustizBerlin-AuditLog-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    });
 
     document.getElementById('logs-filter-search').addEventListener('input', renderLogsIntern);
     document.getElementById('btn-refresh-logs').addEventListener('click', renderLogsIntern);

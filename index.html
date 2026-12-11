@@ -930,9 +930,15 @@
 
                 <!-- Aktivitäts-Log -->
                 <div id="subtab-logs" class="subtab-panel">
-                    <details class="toc-section mb-20" style="background: var(--bg-white); padding: 12px 16px; margin-bottom: 20px;">
-                        <summary style="font-size: 15px; padding: 4px 0;">+ Neue Amtliche Bekanntmachung veröffentlichen (Startseite &amp; Discord)</summary>
-                        <form id="form-add-bekanntmachung" class="official-form mt-10" style="margin-bottom: 0;">
+                    <div class="admin-subtabs">
+                        <button type="button" class="admin-subtab-btn log-subtab-btn active" data-logpanel="audit">Aktivitäts- &amp; Audit-Log</button>
+                        <button type="button" class="admin-subtab-btn log-subtab-btn" data-logpanel="bekanntmachungen">Amtliche Bekanntmachungen</button>
+                    </div>
+
+                    <div id="logpanel-bekanntmachungen" class="admin-subpanel log-subpanel">
+                        <h3 class="section-heading">Neue Amtliche Bekanntmachung veröffentlichen</h3>
+                        <p class="intro-text">Veröffentliche offizielle Mitteilungen direkt auf der Startseite und automatisch über deinen Discord-Webhook.</p>
+                        <form id="form-add-bekanntmachung" class="official-form">
                             <div class="form-grid-2">
                                 <div class="form-row">
                                     <label for="bek-title">Betreff / Überschrift <span class="req">*</span></label>
@@ -951,28 +957,60 @@
                             <span id="bek-save-msg" class="save-msg hidden">Veröffentlicht.</span>
                         </form>
                         <div id="admin-bek-list" class="mt-10"></div>
-                    </details>
-
-                    <h3 class="section-heading">Aktivitäts- &amp; Audit-Log</h3>
-                    <div class="filter-bar">
-                        <div class="filter-group">
-                            <label for="logs-filter-search">Suche:</label>
-                            <input type="text" id="logs-filter-search" placeholder="Benutzer, Aktion oder Aktenzeichen...">
-                        </div>
-                        <button type="button" id="btn-refresh-logs" class="btn-secondary btn-small" style="margin-left: auto;">Aktualisieren</button>
                     </div>
-                    <div class="table-responsive">
-                        <table class="official-table">
-                            <thead>
-                                <tr>
-                                    <th style="width: 170px;">Zeitstempel</th>
-                                    <th style="width: 150px;">Benutzer</th>
-                                    <th style="width: 210px;">Aktion</th>
-                                    <th>Details</th>
-                                </tr>
-                            </thead>
-                            <tbody id="intern-logs-tbody"></tbody>
-                        </table>
+
+                    <div id="logpanel-audit" class="admin-subpanel log-subpanel active">
+                        <div class="log-stats-grid" id="log-stats-grid">
+                            <div class="log-stat-card">
+                                <div class="log-stat-label">Einträge gesamt</div>
+                                <div class="log-stat-value" id="log-stat-total">0</div>
+                            </div>
+                            <div class="log-stat-card stat-success">
+                                <div class="log-stat-label">Heute</div>
+                                <div class="log-stat-value" id="log-stat-today">0</div>
+                            </div>
+                            <div class="log-stat-card stat-danger">
+                                <div class="log-stat-label">Kritische Aktionen</div>
+                                <div class="log-stat-value" id="log-stat-critical">0</div>
+                            </div>
+                            <div class="log-stat-card">
+                                <div class="log-stat-label">Aktive Benutzer</div>
+                                <div class="log-stat-value" id="log-stat-users">0</div>
+                            </div>
+                        </div>
+
+                        <div class="filter-bar" style="flex-direction: column; gap: 10px; align-items: stretch;">
+                            <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+                                <div class="filter-group" style="flex: 1; min-width: 220px;">
+                                    <label for="logs-filter-search">Suche:</label>
+                                    <input type="text" id="logs-filter-search" placeholder="Benutzer, Aktion oder Aktenzeichen..." style="flex: 1;">
+                                </div>
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    <button type="button" id="btn-export-logs-csv" class="btn-secondary btn-small">Als CSV exportieren</button>
+                                    <button type="button" id="btn-refresh-logs" class="btn-secondary btn-small">Aktualisieren</button>
+                                </div>
+                            </div>
+                            <div class="perm-pill-group" id="log-category-pills">
+                                <button type="button" class="perm-pill active log-cat-btn" data-cat="all">Alle</button>
+                                <button type="button" class="perm-pill log-cat-btn" data-cat="create" data-perm="gesetze">Erstellt</button>
+                                <button type="button" class="perm-pill log-cat-btn" data-cat="edit" data-perm="akten">Bearbeitet</button>
+                                <button type="button" class="perm-pill log-cat-btn" data-cat="danger" data-perm="akten_delete">Gelöscht / Sperren</button>
+                                <button type="button" class="perm-pill log-cat-btn" data-cat="system" data-perm="logs">System &amp; Discord</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="official-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 170px;">Zeitstempel</th>
+                                        <th style="width: 160px;">Benutzer</th>
+                                        <th style="width: 210px;">Aktion</th>
+                                        <th>Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="intern-logs-tbody"></tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
 
