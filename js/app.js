@@ -2560,11 +2560,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const card = document.createElement('div');
             card.className = `role-card${hasPerms ? ' has-perms' : ''}${isAdmin ? ' is-admin' : ''}`;
+            if (role.color) card.style.borderLeftColor = role.color;
             card.innerHTML = `
                 <div class="role-card-header">
                     <div>
                         <div class="role-card-title" title="Discord-ID: ${escapeHtml(role.id)}">
-                            <span class="role-status-dot"></span>
+                            <span class="role-status-dot" ${role.color ? `style="background-color:${escapeHtml(role.color)};"` : ''}></span>
                             ${escapeHtml(role.name)}
                         </div>
                         <div class="role-card-members">${escapeHtml(membersText)}</div>
@@ -2572,8 +2573,35 @@ document.addEventListener('DOMContentLoaded', () => {
                     <button type="button" class="btn-secondary btn-small btn-danger-outline btn-del-role" data-id="${escapeHtml(role.id)}">Löschen</button>
                 </div>
                 <div class="perm-pill-group">${pillsHtml}</div>
+                <div class="role-presets">
+                    <button type="button" class="role-preset-btn" data-id="${escapeHtml(role.id)}" data-preset="richter">Richter / StA</button>
+                    <button type="button" class="role-preset-btn" data-id="${escapeHtml(role.id)}" data-preset="admin">Voll-Admin</button>
+                    <button type="button" class="role-preset-btn" data-id="${escapeHtml(role.id)}" data-preset="clear">Leeren</button>
+                </div>
             `;
             container.appendChild(card);
+        });
+
+        container.querySelectorAll('.role-preset-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const roleId = btn.dataset.id;
+                const role = cachedDiscordRoles.find(r => r.id === roleId);
+                if (!role) return;
+                const presetMap = {
+                    richter: ['login', 'akten', 'akten_edit'],
+                    admin: ['login', 'akten', 'akten_edit', 'akten_delete', 'gesetze', 'logs', 'roles'],
+                    clear: []
+                };
+                const newPerms = presetMap[btn.dataset.preset] || [];
+                role.perms = newPerms;
+                await fetch('/api/roles', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: role.id, name: role.name, perms: newPerms })
+                });
+                logActivity('Rolle geändert', `Vorlage "${btn.dataset.preset}" für "${role.name}" angewendet.`);
+                renderRolesCards();
+            });
         });
 
         container.querySelectorAll('.role-perm-cb').forEach(cb => {
@@ -2612,6 +2640,61 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('roles-search-input')?.addEventListener('input', renderRolesCards);
     document.getElementById('roles-only-active')?.addEventListener('change', renderRolesCards);
+
+    document.querySelectorAll('.admin-subtab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.admin-subtab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.admin-subpanel').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(`adminpanel-${btn.dataset.adminpanel}`)?.classList.add('active');
+        });
+    });
+
+    document.querySelectorAll('.acc-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const presetMap = {
+                richter: ['akten', 'akten_edit'],
+                admin: ['akten', 'akten_edit', 'akten_delete', 'gesetze', 'logs', 'roles'],
+                clear: []
+            };
+            const active = new Set(presetMap[btn.dataset.preset] || []);
+            document.querySelectorAll('#form-add-account .acc-perm-cb').forEach(cb => {
+                cb.checked = active.has(cb.value);
+                cb.closest('.perm-pill')?.classList.toggle('active', cb.checked);
+            });
+        });
+    });
+
+    document.querySelectorAll('.btn-test-webhook').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const inputEl = document.getElementById(btn.dataset.input);
+            const testUrl = inputEl?.value.trim() || '';
+            if (!testUrl) {
+                alert('Bitte zuerst eine Discord-Webhook-URL eintragen.');
+                return;
+            }
+            const origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Sende...';
+            try {
+                const res = await fetch('/api/settings', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ testUrl, label: btn.dataset.label })
+                });
+                if (res.ok) {
+                    btn.textContent = '✓ Gesendet!';
+                    setTimeout(() => { btn.textContent = origText; }, 2500);
+                } else {
+                    const err = await res.json().catch(() => ({}));
+                    alert(err.error || 'Webhook-Test fehlgeschlagen.');
+                    btn.textContent = origText;
+                }
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    });
 
     document.querySelectorAll('#form-add-account .acc-perm-cb').forEach(cb => {
         cb.addEventListener('change', () => {

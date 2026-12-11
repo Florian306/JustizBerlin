@@ -59,6 +59,7 @@ export async function onRequestGet(context) {
                         return {
                             id: r.id,
                             name: r.name,
+                            color: r.color ? `#${r.color.toString(16).padStart(6, '0')}` : null,
                             perms: saved ? saved.perms : [],
                             members: membersByRole[r.id] || []
                         };

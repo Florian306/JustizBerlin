@@ -62,3 +62,36 @@ export async function onRequestPost(context) {
 
     return Response.json({ ok: true });
 }
+
+export async function onRequestPut(context) {
+    const session = await verifySession(context);
+    if (!session || !(session.permissions || ['roles']).includes('roles')) {
+        return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const body = await context.request.json();
+    const testUrl = String(body.testUrl || '').trim();
+    const label = String(body.label || 'Discord-Webhook').trim();
+    if (!testUrl.startsWith('https://discord.com/api/webhooks/') && !testUrl.startsWith('https://discordapp.com/api/webhooks/')) {
+        return Response.json({ error: 'Ungültige Discord-Webhook-URL.' }, { status: 400 });
+    }
+
+    const res = await fetch(testUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            username: 'Senatsverwaltung für Justiz und Verbraucherschutz',
+            embeds: [{
+                title: `✅ Webhook-Test erfolgreich (${label})`,
+                description: 'Die Verbindung zwischen dem Justiz-Portal Berlin und diesem Discord-Channel funktioniert einwandfrei.',
+                color: 0x2E7D32,
+                footer: { text: `Getestet von ${session.user || 'Administrator'} · Justiz Berlin` }
+            }]
+        })
+    });
+
+    if (!res.ok) {
+        return Response.json({ error: `Discord antwortete mit Status ${res.status}` }, { status: 502 });
+    }
+    return Response.json({ ok: true });
+}

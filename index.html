@@ -978,6 +978,14 @@
 
                 <!-- Rollenverwaltung -->
                 <div id="subtab-roles" class="subtab-panel">
+                    <div class="admin-subtabs">
+                        <button type="button" class="admin-subtab-btn active" data-adminpanel="discord-roles">Discord-Rollen</button>
+                        <button type="button" class="admin-subtab-btn" data-adminpanel="accounts">Dienst-Accounts</button>
+                        <button type="button" class="admin-subtab-btn" data-adminpanel="webhooks">Discord &amp; Webhooks</button>
+                        <button type="button" class="admin-subtab-btn" data-adminpanel="bans">Sperrliste</button>
+                    </div>
+
+                    <div id="adminpanel-accounts" class="admin-subpanel">
                     <h3 class="section-heading">Interne Dienst- &amp; Admin-Accounts</h3>
                     <p class="intro-text">Lege zusätzliche Benutzer- oder Admin-Accounts (Benutzername &amp; Passwort) mit individuellen Rechten an. Dein Haupt-Administrator-Account bleibt immer geschützt und unlöschbar.</p>
 
@@ -997,7 +1005,14 @@
                             </div>
                         </div>
                         <div class="form-row">
-                            <label>Berechtigungen:</label>
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                                <label style="margin:0;">Berechtigungen:</label>
+                                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                    <button type="button" class="role-preset-btn acc-preset-btn" data-preset="richter">Vorlage: Richter / StA</button>
+                                    <button type="button" class="role-preset-btn acc-preset-btn" data-preset="admin">Vorlage: Voll-Admin</button>
+                                    <button type="button" class="role-preset-btn acc-preset-btn" data-preset="clear">Leeren</button>
+                                </div>
+                            </div>
                             <div class="perm-pill-group" style="margin-top: 6px;">
                                 <label class="perm-pill active" data-perm="akten"><input type="checkbox" class="acc-perm-cb" value="akten" checked> Akten einsehen</label>
                                 <label class="perm-pill active" data-perm="akten_edit"><input type="checkbox" class="acc-perm-cb" value="akten_edit" checked> Status / PDF</label>
@@ -1013,7 +1028,7 @@
                         </div>
                     </form>
 
-                    <div class="table-responsive" style="margin-bottom: 28px;">
+                    <div class="table-responsive" style="margin-bottom: 12px;">
                         <table class="official-table">
                             <thead>
                                 <tr>
@@ -1027,9 +1042,9 @@
                             <tbody id="intern-accounts-tbody"></tbody>
                         </table>
                     </div>
+                    </div>
 
-                    <hr class="divider">
-
+                    <div id="adminpanel-webhooks" class="admin-subpanel">
                     <h3 class="section-heading">Discord- &amp; Webhook-Einstellungen</h3>
                     <p class="intro-text">Wähle hier den aktiven Discord-Server für Rollen &amp; Login aus und hinterlege deine Discord-Webhooks direkt ohne Cloudflare-Neustart.</p>
 
@@ -1048,24 +1063,33 @@
                         </div>
                         <div class="form-row">
                             <label for="set-webhook-bek">Webhook-URL: Amtliche Bekanntmachungen</label>
-                            <input type="text" id="set-webhook-bek" placeholder="https://discord.com/api/webhooks/...">
+                            <div class="webhook-input-row">
+                                <input type="text" id="set-webhook-bek" placeholder="https://discord.com/api/webhooks/...">
+                                <button type="button" class="btn-secondary btn-small btn-test-webhook" data-input="set-webhook-bek" data-label="Amtliche Bekanntmachungen">Test senden</button>
+                            </div>
                         </div>
                         <div class="form-row">
                             <label for="set-webhook-eingang">Webhook-URL: Neue Eingänge (Poststelle)</label>
-                            <input type="text" id="set-webhook-eingang" placeholder="https://discord.com/api/webhooks/...">
+                            <div class="webhook-input-row">
+                                <input type="text" id="set-webhook-eingang" placeholder="https://discord.com/api/webhooks/...">
+                                <button type="button" class="btn-secondary btn-small btn-test-webhook" data-input="set-webhook-eingang" data-label="Neue Eingänge">Test senden</button>
+                            </div>
                         </div>
                         <div class="form-row">
                             <label for="set-webhook-beschluss">Webhook-URL: Beschlüsse &amp; Haftbefehle (optional)</label>
-                            <input type="text" id="set-webhook-beschluss" placeholder="https://discord.com/api/webhooks/... (leer = Bekanntmachungen-Webhook)">
+                            <div class="webhook-input-row">
+                                <input type="text" id="set-webhook-beschluss" placeholder="https://discord.com/api/webhooks/... (leer = Bekanntmachungen-Webhook)">
+                                <button type="button" class="btn-secondary btn-small btn-test-webhook" data-input="set-webhook-beschluss" data-label="Beschlüsse & Haftbefehle">Test senden</button>
+                            </div>
                         </div>
                         <div class="form-actions" style="align-items: center;">
                             <button type="submit" class="btn-primary btn-small">Discord-Einstellungen speichern</button>
                             <span id="settings-save-msg" class="save-msg hidden"></span>
                         </div>
                     </form>
+                    </div>
 
-                    <hr class="divider">
-
+                    <div id="adminpanel-discord-roles" class="admin-subpanel active">
                     <div class="detail-header-row" style="margin-bottom: 12px;">
                         <h3 class="section-heading" style="margin: 0;">Discord-Rollenverwaltung</h3>
                         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -1126,9 +1150,12 @@
                             <span id="role-save-msg" class="save-msg hidden">Gespeichert.</span>
                         </form>
                     </details>
+                    </div>
 
-                    <details class="toc-section mt-10" style="background: var(--bg-white); padding: 12px 16px;">
-                        <summary style="font-size: 15px; padding: 4px 0;">Benutzer-Sperrliste (Zugang sperren / entsperren)</summary>
+                    <div id="adminpanel-bans" class="admin-subpanel">
+                    <h3 class="section-heading">Benutzer-Sperrliste</h3>
+                    <p class="intro-text">Gesperrte Discord-Benutzer können sich nicht mehr im internen Dienstportal anmelden.</p>
+                    <div style="background: var(--bg-white); padding: 12px 16px; border: 1px solid var(--border-gray); border-radius: 6px;">
                         <form id="form-ban-user" class="official-form mt-10">
                             <div class="meta-grid-3">
                                 <div class="form-row">
@@ -1160,7 +1187,8 @@
                                 <tbody id="intern-bans-tbody"></tbody>
                             </table>
                         </div>
-                    </details>
+                    </div>
+                    </div>
                 </div>
             </div>
         </section>
