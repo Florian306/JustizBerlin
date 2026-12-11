@@ -401,6 +401,26 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             `;
             extraFieldsContainer.classList.remove('hidden');
+        } else if (typ.includes('Führungszeugnis')) {
+            rowBeteiligter.classList.add('hidden');
+            lblBehoerde.textContent = 'Wohnanschrift / Meldeadresse';
+            inpBehoerde.placeholder = 'z. B. Alexanderplatz 1, 10178 Berlin';
+            lblSachverhalt.innerHTML = 'Verwendungszweck / Hinweise <span class="req">*</span>';
+            inpSachverhalt.placeholder = 'z. B. Vorlage beim Arbeitgeber, Bewerbung im öffentlichen Dienst oder Behördenvorlage...';
+            lblWahrheit.textContent = 'Ich versichere, dass alle Angaben zu meiner Person der Wahrheit entsprechen.';
+            extraFieldsContainer.innerHTML = `
+                <div class="form-grid-2">
+                    <div class="form-row">
+                        <label for="extra-fz-geburt">Geburtsdatum &amp; Geburtsort</label>
+                        <input type="text" id="extra-fz-geburt" placeholder="z. B. 12.04.1995, Berlin">
+                    </div>
+                    <div class="form-row">
+                        <label for="extra-fz-art">Art des Führungszeugnisses</label>
+                        <input type="text" id="extra-fz-art" placeholder="z. B. Privat (Belegart N) oder Behördlich (Belegart O)">
+                    </div>
+                </div>
+            `;
+            extraFieldsContainer.classList.remove('hidden');
         }
     }
 
