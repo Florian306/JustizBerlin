@@ -28,6 +28,15 @@ document.addEventListener('DOMContentLoaded', () => {
             if (selectedPublicLawId) {
                 hash += `/${selectedPublicLawId}`;
             }
+        } else if (tabId === 'intern') {
+            const activeSub = document.querySelector('.sub-tab.active')?.dataset.subtab || sessionStorage.getItem('justiz_active_subtab');
+            if (activeSub) {
+                hash += `/${encodeURIComponent(activeSub)}`;
+                if (activeSub === 'roles') {
+                    const activeAdmin = document.querySelector('.admin-subtab-btn.active')?.dataset.adminpanel || sessionStorage.getItem('justiz_active_adminpanel');
+                    if (activeAdmin) hash += `/${encodeURIComponent(activeAdmin)}`;
+                }
+            }
         }
         if (window.location.hash !== hash) {
             history.replaceState(null, '', hash);
@@ -64,6 +73,9 @@ document.addEventListener('DOMContentLoaded', () => {
             document.querySelectorAll('.subtab-panel').forEach(p => p.classList.remove('active'));
             btn.classList.add('active');
             document.getElementById(`subtab-${btn.dataset.subtab}`).classList.add('active');
+            if (document.getElementById('tab-intern')?.classList.contains('active')) {
+                syncUrlHash('intern');
+            }
             if (btn.dataset.subtab === 'gesetze-admin') {
                 renderGesetzeIntern();
             } else if (btn.dataset.subtab === 'docgen') {
@@ -869,12 +881,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (localUser) applyLoggedInUI(localUser);
         }
 
-        const savedSubTab = sessionStorage.getItem('justiz_active_subtab');
-        if (savedSubTab) {
-            const subBtn = document.querySelector(`.sub-tab[data-subtab="${savedSubTab}"]`);
-            if (subBtn) subBtn.click();
-        }
-
         const rawHash = window.location.hash.replace('#', '');
         const [hashPath, hashQuery] = rawHash.split('?');
         const hashParts = hashPath.split('/');
@@ -882,7 +888,23 @@ document.addEventListener('DOMContentLoaded', () => {
         if (hashTab === 'gesetze') {
             if (hashParts[1]) selectedPublicBookId = decodeURIComponent(hashParts[1]);
             if (hashParts[2]) selectedPublicLawId = Number(hashParts[2]);
+        } else if (hashTab === 'intern') {
+            if (hashParts[1]) sessionStorage.setItem('justiz_active_subtab', decodeURIComponent(hashParts[1]));
+            if (hashParts[2]) sessionStorage.setItem('justiz_active_adminpanel', decodeURIComponent(hashParts[2]));
         }
+
+        const savedSubTab = sessionStorage.getItem('justiz_active_subtab');
+        if (savedSubTab) {
+            const subBtn = document.querySelector(`.sub-tab[data-subtab="${savedSubTab}"]`);
+            if (subBtn && !subBtn.classList.contains('hidden')) subBtn.click();
+        }
+
+        const savedAdminPanel = sessionStorage.getItem('justiz_active_adminpanel');
+        if (savedAdminPanel) {
+            const admBtn = document.querySelector(`.admin-subtab-btn[data-adminpanel="${savedAdminPanel}"]`);
+            if (admBtn) admBtn.click();
+        }
+
         const savedTab = (hashTab && document.getElementById(`tab-${hashTab}`))
             ? hashTab
             : sessionStorage.getItem('justiz_active_tab');
@@ -2643,10 +2665,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.querySelectorAll('.admin-subtab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+            sessionStorage.setItem('justiz_active_adminpanel', btn.dataset.adminpanel);
             document.querySelectorAll('.admin-subtab-btn').forEach(b => b.classList.remove('active'));
             document.querySelectorAll('.admin-subpanel').forEach(p => p.classList.remove('active'));
             btn.classList.add('active');
             document.getElementById(`adminpanel-${btn.dataset.adminpanel}`)?.classList.add('active');
+            if (document.getElementById('tab-intern')?.classList.contains('active')) {
+                syncUrlHash('intern');
+            }
         });
     });
 
