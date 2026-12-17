@@ -1406,6 +1406,11 @@ document.addEventListener('DOMContentLoaded', () => {
             signerInp.value = akte.bearbeiter || 'Richter/in am Amtsgericht Tiergarten';
             lblExtra.textContent = 'Festgesetzte Geldstrafe / Rechtsfolge:';
             extraInp.value = '30 Tagessätze zu je 50,00 EUR (1.500,00 EUR)';
+        } else if (docType === 'Urteil') {
+            signerInp.value = akte.bearbeiter || 'Vorsitzende/r Richter/in am Amtsgericht Tiergarten';
+            lblExtra.textContent = 'Urteilsformel / Tenor (Strafmaß / Freispruch):';
+            extraInp.value = 'Der/Die Angeklagte wird wegen ... zu einer Freiheitsstrafe / Geldstrafe von ... verurteilt.';
+            bodyInp.value = akte.sachverhalt || '';
         } else if (docType === 'Einstellungsverfügung') {
             signerInp.value = akte.bearbeiter || 'Staatsanwalt/-anwältin – Staatsanwaltschaft Berlin';
             lblExtra.textContent = 'Angewandte Paragraphen / Vorwurf:';
@@ -2917,10 +2922,68 @@ document.addEventListener('DOMContentLoaded', () => {
     function applyDocGenLegalTemplate() {
         const type = document.getElementById('docgen-type').value;
         const legalEl = document.getElementById('docgen-legal');
+        const extraInp = document.getElementById('docgen-extra');
+        const targetInp = document.getElementById('docgen-target');
+        const bodyInp = document.getElementById('docgen-body');
+        const lblExtra = document.querySelector('label[for="docgen-extra"]');
+        const lblTarget = document.querySelector('label[for="docgen-target"]');
+        const lblBody = document.querySelector('label[for="docgen-body"]');
+
+        const fieldConfig = {
+            'Urteil': {
+                targetLbl: 'Angeklagte(r)',
+                targetPh: 'Name des/der Angeklagten',
+                extraLbl: 'Urteilsformel / Tenor (Strafmaß oder Freispruch)',
+                extraPh: 'z. B. Der Angeklagte wird wegen ... zu einer Geldstrafe von 60 Tagessätzen zu je 50 EUR verurteilt.',
+                bodyLbl: 'Festgestellter Sachverhalt, Beweiswürdigung & Strafzumessung',
+                bodyPh: 'Festgestellter Tathergang, Beweiswürdigung und Begründung des Strafmaßes...'
+            },
+            'Haftbefehl': {
+                targetLbl: 'Beschuldigte(r)',
+                targetPh: 'Name der gesuchten/beschuldigten Person',
+                extraLbl: 'Haftgrund / Dringlichkeit',
+                extraPh: 'z. B. Fluchtgefahr (§ 112 Abs. 2 Nr. 2 StPO)',
+                bodyLbl: 'Dringender Tatverdacht & Haftbegründung',
+                bodyPh: 'Begründung des dringenden Tatverdachts und der Haftgründe...'
+            },
+            'Durchsuchungsbeschluss': {
+                targetLbl: 'Betroffene Person',
+                targetPh: 'Name der betroffenen Person',
+                extraLbl: 'Durchsuchungsobjekt / Anschrift',
+                extraPh: 'z. B. Wohn- und Geschäftsräume sowie mitgeführte Fahrzeuge',
+                bodyLbl: 'Tatvorwurf & Begründung der Durchsuchung',
+                bodyPh: 'Begründung des Anfangsverdachts und der gesuchten Beweismittel...'
+            },
+            'Strafbefehl': {
+                targetLbl: 'Angeschuldigte(r)',
+                targetPh: 'Name des/der Angeschuldigten',
+                extraLbl: 'Festgesetzte Geldstrafe / Rechtsfolge',
+                extraPh: 'z. B. 30 Tagessätze zu je 50,00 EUR (1.500,00 EUR)',
+                bodyLbl: 'Zur Last gelegter Sachverhalt',
+                bodyPh: 'Konkreter Tatvorwurf (Ort, Zeit, Handlung)...'
+            }
+        };
+
+        const cfg = fieldConfig[type] || {
+            targetLbl: 'Betroffene Person / Adressat',
+            targetPh: 'Vor- und Nachname',
+            extraLbl: 'Haftgrund / Anordnung / Rechtsfolge',
+            extraPh: 'z. B. Fluchtgefahr, Geldstrafe oder Durchsuchungsobjekt',
+            bodyLbl: 'Begründung / Sachverhalt',
+            bodyPh: 'Vollständiger Beschlusstext oder Sachverhalt...'
+        };
+        if (lblTarget) lblTarget.innerHTML = `${cfg.targetLbl} <span class="req">*</span>`;
+        if (targetInp) targetInp.placeholder = cfg.targetPh;
+        if (lblExtra) lblExtra.textContent = cfg.extraLbl;
+        if (extraInp) extraInp.placeholder = cfg.extraPh;
+        if (lblBody) lblBody.innerHTML = `${cfg.bodyLbl} <span class="req">*</span>`;
+        if (bodyInp) bodyInp.placeholder = cfg.bodyPh;
+
         const templates = {
             'Haftbefehl': 'Gegen diesen Haftbefehl kann gemäß § 117 StPO jederzeit Antrag auf gerichtliche Haftprüfung oder gemäß § 304 StPO Beschwerde beim Landgericht Berlin eingelegt werden.',
             'Durchsuchungsbeschluss': 'Gegen diesen Beschluss ist gemäß § 304 StPO die Beschwerde zulässig, die schriftlich oder zu Protokoll der Geschäftsstelle beim Amtsgericht Tiergarten einzulegen ist.',
             'Strafbefehl': 'Gegen diesen Strafbefehl kann gemäß § 410 StPO innerhalb von zwei Wochen nach Zustellung schriftlich oder zu Protokoll der Geschäftsstelle beim Amtsgericht Tiergarten Einspruch eingelegt werden.',
+            'Urteil': 'Die Kosten des Verfahrens trägt der/die Verurteilte (§ 465 StPO). Gegen dieses Urteil ist das Rechtsmittel der Berufung oder Revision zulässig, das binnen einer Woche nach Verkündung schriftlich oder zu Protokoll der Geschäftsstelle beim Amtsgericht Tiergarten einzulegen ist.',
             'Einstellungsverfügung': 'Gegen diese Einstellungsverfügung kann der Verletzte gemäß § 172 StPO binnen zwei Wochen nach Bekanntmachung Beschwerde bei der Generalstaatsanwaltschaft Berlin einlegen.',
             'Schöffen-Ladung': 'Das Schöffenamt ist ein Ehrenamt (§ 31 GVG). Ein unentschuldigtes Fernbleiben kann gemäß § 56 GVG mit einem Ordnungsgeld geahndet werden.'
         };
