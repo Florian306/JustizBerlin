@@ -614,6 +614,7 @@
                                         <option value="Haftbefehl">Haftbefehl (§ 112 StPO)</option>
                                         <option value="Durchsuchungsbeschluss">Durchsuchungsbeschluss (§ 102 StPO)</option>
                                         <option value="Strafbefehl">Strafbefehl (§ 407 StPO)</option>
+                                        <option value="Urteil">Urteil (Im Namen des Volkes)</option>
                                         <option value="Einstellungsverfügung">Einstellungsverfügung (§ 170 Abs. 2 StPO)</option>
                                         <option value="Schöffen-Ladung">Ladung zum Schöffendienst (§ 45 GVG)</option>
                                     </select>
@@ -690,6 +691,7 @@
                                     <option value="Haftbefehl">Haftbefehl (§ 112 StPO)</option>
                                     <option value="Durchsuchungsbeschluss">Durchsuchungsbeschluss (§ 102 StPO)</option>
                                     <option value="Strafbefehl">Strafbefehl (§ 407 StPO)</option>
+                                    <option value="Urteil">Urteil (Im Namen des Volkes)</option>
                                     <option value="Einstellungsverfügung">Einstellungsverfügung (§ 170 Abs. 2 StPO)</option>
                                     <option value="Schöffen-Ladung">Ladung zum Schöffendienst (§ 45 GVG)</option>
                                     <option value="Freier Beschluss">Freier Beschluss / Amtliche Verfügung</option>
@@ -742,8 +744,9 @@
                                 <label for="docgen-assign">An Richter / Stelle zur Unterschrift zuweisen</label>
                                 <input type="text" id="docgen-assign" placeholder="z. B. RiAG Becker oder Richterschaft">
                             </div>
-                            <div class="form-actions" style="margin-top: 0;">
+                            <div class="form-actions" style="margin-top: 0; flex-wrap: wrap;">
                                 <button type="button" id="btn-docgen-send" class="btn-secondary">An Richter zur Unterschrift senden</button>
+                                <button type="button" id="btn-docgen-share" class="btn-secondary">Als PDF-Link veröffentlichen &amp; kopieren</button>
                                 <button type="button" id="btn-docgen-print" class="btn-primary">Als PDF drucken</button>
                             </div>
                         </div>

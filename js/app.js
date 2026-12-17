@@ -1609,6 +1609,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: customBody,
                 nachname: akte.nachname
             });
+        } else if (docType === 'Urteil') {
+            signerEl.textContent = customSigner || 'Vorsitzende/r Richter/in am Amtsgericht Tiergarten';
+            bodyEl.innerHTML = buildOfficialDocHtml('Urteil', {
+                az: akte.az,
+                datum: heute,
+                target: customTarget,
+                laws: akte.paragraphen || '',
+                extra: customExtra,
+                body: customBody,
+                nachname: akte.nachname
+            });
         } else if (docType === 'Einstellungsverfügung') {
             signerEl.textContent = customSigner || akte.bearbeiter || 'Staatsanwalt/-anwältin – Staatsanwaltschaft Berlin';
             bodyEl.innerHTML = buildOfficialDocHtml('Einstellungsverfügung', {
@@ -3095,6 +3106,41 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('docgen-body').value = a.sachverhalt || '';
     });
 
+    document.getElementById('btn-docgen-share')?.addEventListener('click', async () => {
+        const docType = document.getElementById('docgen-type').value;
+        const az = document.getElementById('docgen-az').value.trim() || 'Ohne Az.';
+        const datum = document.getElementById('docgen-date').value.trim() || new Date().toLocaleDateString('de-DE');
+        const target = document.getElementById('docgen-target').value.trim() || 'Unbekannt';
+        const laws = document.getElementById('docgen-laws').value.trim();
+        const extra = document.getElementById('docgen-extra').value.trim();
+        const signer = document.getElementById('docgen-signer').value.trim() || 'Richter/in am Amtsgericht Tiergarten';
+        const body = document.getElementById('docgen-body').value.trim();
+        const legal = document.getElementById('docgen-legal').value.trim();
+
+        if (!body) {
+            alert('Bitte gib zuerst einen Begründungstext / Sachverhalt ein.');
+            return;
+        }
+
+        const res = await fetch('/api/docs', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ az, docType, datum, target, laws, extra, signer, body, legal, assignedTo: 'Veröffentlicht' })
+        });
+        if (res.ok) {
+            const data = await res.json();
+            const shareUrl = `${window.location.origin}/api/doc-view?id=${data.id}`;
+            navigator.clipboard?.writeText(shareUrl).catch(() => {});
+            const msg = document.getElementById('docgen-send-msg');
+            if (msg) {
+                msg.innerHTML = `✓ Link kopiert: <a href="${escapeHtml(shareUrl)}" target="_blank" style="color:var(--link-blue); text-decoration:underline;">PDF-Ansicht öffnen</a>`;
+                msg.classList.remove('hidden');
+            }
+            logActivity('Dokument veröffentlicht', `${docType} (Az. ${az}) als PDF-Direktlink (#${data.id}) erstellt.`);
+            renderPendingDocs();
+        }
+    });
+
     document.getElementById('btn-docgen-print').addEventListener('click', () => {
         const docType = document.getElementById('docgen-type').value;
         const az = document.getElementById('docgen-az').value.trim() || 'Ohne Az.';
@@ -3168,6 +3214,37 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div style="border: 1px dashed #666; padding: 7px 10px; margin-top: 10px; font-family: Arial, Helvetica, sans-serif; font-size: 8.5pt; color: #333;">
                     <strong>Durchsuchungsvermerk (Polizei Berlin):</strong> Durchgeführt am: ____________ von _____ bis _____ Uhr · Sicherstellungen: ☐ Ja ☐ Nein · Beamter: _____________________
                 </div>
+                ${buildPrintQrBoxHtml(az, nachname, datum)}
+            `;
+        }
+
+        if (docType === 'Urteil') {
+            return `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <span style="border: 1.5px solid #003366; color: #003366; padding: 3px 9px; font-weight: bold; font-size: 9pt; letter-spacing: 1px;">AMTSGERICHT TIERGARTEN / LANDGERICHT BERLIN</span>
+                    ${buildPrintStampHtml('IM NAMEN DES VOLKES', datum, 'blue')}
+                </div>
+                <div style="text-align:center; font-size:13pt; font-weight:bold; letter-spacing:2.5px; margin-bottom:14px;">
+                    IM NAMEN DES VOLKES
+                </div>
+                <div style="border: 1.5px solid #000; background: #F7F7F7; padding: 10px 14px; margin-bottom: 14px; font-size: 10.5pt;">
+                    <div style="font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; border-bottom: 1px solid #999; padding-bottom: 4px;">
+                        Strafkammer – Urteilsausfertigung
+                    </div>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 10.5pt;">
+                        <tr><td style="width: 28%; padding: 2px 0; font-weight: bold;">In der Strafsache gegen:</td><td style="padding: 2px 0;"><strong>${escapeHtml(target)}</strong></td></tr>
+                        <tr><td style="padding: 2px 0; font-weight: bold;">Wegen:</td><td style="padding: 2px 0;">${escapeHtml(laws || 'Gemäß Anklageschrift der Staatsanwaltschaft Berlin')}</td></tr>
+                        <tr><td style="padding: 2px 0; font-weight: bold;">Verkündet am:</td><td style="padding: 2px 0;">${escapeHtml(datum)}</td></tr>
+                    </table>
+                </div>
+                <p style="margin: 0 0 4px 0;"><strong>I. Urteilsformel (Tenor)</strong></p>
+                <div style="border: 1.5px solid #003366; background: #F2F6FA; padding: 9px 12px; margin-bottom: 12px; font-size: 10.5pt;">
+                    <strong>${escapeHtml(extra || 'Der/Die Angeklagte wird schuldig gesprochen und nach Maßgabe der gesetzlichen Bestimmungen verurteilt.')}</strong>
+                </div>
+                <p style="margin: 0 0 4px 0;"><strong>II. Festgestellter Sachverhalt, Beweiswürdigung &amp; Strafzumessung</strong></p>
+                <div style="border: 1px solid #999; background: #FAFAFA; padding: 9px 12px; margin-bottom: 12px; white-space: pre-wrap; font-size: 10.5pt;">${escapeHtml(body)}</div>
+                <p style="margin: 0 0 8px 0; font-size: 10pt;"><strong>III. Kostenentscheidung &amp; Rechtsmittelbelehrung</strong><br>
+                ${escapeHtml(legal || 'Die Kosten des Verfahrens trägt der/die Verurteilte (§ 465 StPO). Gegen dieses Urteil ist das Rechtsmittel der Berufung oder Revision zulässig, das binnen einer Woche nach Verkündung schriftlich oder zu Protokoll der Geschäftsstelle einzulegen ist.')}</p>
                 ${buildPrintQrBoxHtml(az, nachname, datum)}
             `;
         }
